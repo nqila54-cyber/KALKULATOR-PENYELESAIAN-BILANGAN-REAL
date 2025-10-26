@@ -1,0 +1,200 @@
+import streamlit as st
+import sympy as sp
+import matplotlib.pyplot as plt
+import numpy as np
+
+# =======================
+# KONFIGURASI DASAR
+# =======================
+st.set_page_config(
+    page_title="KALKULATOR PENYELESAIAN BILANGAN REAL",
+    page_icon="",
+    layout="wide"
+)
+
+# =======================
+# CSS KUSTOM
+# =======================
+st.markdown("""
+    <style>
+    body {
+        background: linear-gradient(135deg, #ffe0f7 0%, #ffffff 100%);
+        font-family: "Comic Sans MS", "Poppins", sans-serif;
+    }
+    h1, h2, h3 {
+        color: #d63384;
+        text-shadow: 1px 1px 2px #ffc2e0;
+    }
+    .stButton>button {
+        background: linear-gradient(45deg, #ff80ab, #ffb6c1);
+        color: white;
+        font-weight: bold;
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 0 6px rgba(255,182,193,0.6);
+        transition: 0.3s;
+    }
+    .stButton>button:hover {
+        transform: scale(1.07);
+        background: linear-gradient(45deg, #f06292, #ec407a);
+    }
+    .stTextInput>div>div>input {
+        border-radius: 12px;
+        border: 2px solid #ffb6c1;
+    }
+    </style>
+""", unsafe_allow_html=True)
+
+# =======================
+# JUDUL
+# =======================
+st.title("PROJECT KALKULUS SHAQILAH F1A5")
+st.markdown("Pilih mode kamu di bawah")
+
+# =======================
+# KALKULATOR PENYELESAIAN BILANGAN REAL
+# =======================
+with st.sidebar:
+    st.header("Pilih Mode")
+    mode = st.radio("Pilih mode aplikasi:",
+                    ["Kalkulus Mode", "Kalkulator Mode"])
+    st.markdown("---")
+    st.caption("Dibuat oleh Shaqilah F1A5")
+
+# =======================
+# MODE 1 — KALKULUS
+# =======================
+x = sp.Symbol('x')
+
+def plot_function(expr, title="Grafik Fungsi"):
+    """Menampilkan grafik fungsi"""
+    try:
+        f = sp.lambdify(x, expr, "numpy")
+        X = np.linspace(-10, 10, 400)
+        Y = f(X)
+
+        fig, ax = plt.subplots()
+        ax.plot(X, Y, color="#FF6A00", linewidth=2)  # warna coklat utama
+        ax.axhline(0, color='#CBA36D', lw=1)  # garis horizontal coklat muda
+        ax.axvline(0, color="#CBA36D", lw=1)  # garis vertikal coklat muda
+        ax.grid(True, linestyle='--', alpha=0.5)
+        ax.set_title(title, fontsize=12, color="#5d4037")
+        st.pyplot(fig)
+    except Exception as e:
+        st.warning("Tidak bisa menampilkan grafik: " + str(e))
+
+    try:
+        f = sp.lambdify(x, expr, "numpy")
+        X = np.linspace(-10, 10, 400)
+        Y = f(X)
+        fig, ax = plt.subplots()
+        ax.plot(X, Y, color="#029eff", linewidth=2)
+        ax.axhline(0, color='blue', lw=1)
+        ax.axhline(0, color='blue', lw=1)
+        ax.grid(True, linestyle='--', alpha=0.5)
+        ax.set_title(title)
+        st.pyplot(fig)
+    except Exception as e:
+        st.warning("Tidak bisa menampilkan grafik: " + str(e))
+
+# =======================
+# MODE 2 — KALKULATOR SEDERHANA
+# =======================
+if mode == "Kalkulator Mode":
+    st.header("Kalkulator")
+    st.write("Masukkan operasi sederhana seperti `5+7*2` atau `sqrt(16)`")
+    user_input = st.text_input("Ketik perhitunganmu di sini:", "5+3*2")
+
+    if st.button("Hitung"):
+        try:
+            hasil = sp.sympify(user_input)
+            st.success(f"Hasil: {hasil}")
+        except Exception as e:
+            st.error(f"Ups, ada kesalahan: {e}")
+
+# =======================
+# MODE 1 — KALKULUS
+# =======================
+elif mode == "Kalkulus Mode":
+    st.header("Mode Kalkulus Interaktif")
+    operasi = st.selectbox("Pilih operasi kalkulus:",
+                           ["Turunan", "Integral", "Limit", "Evaluasi Nilai Fungsi", "Sederhanakan fungsi"])
+    expr_input = st.text_input("Masukkan fungsi / soal (gunakan x sebagai variabel):", "x**3 + 2*x")
+
+    if st.button("Jalankan!"):
+        try:
+            expr = sp.sympify(expr_input)
+
+            # === TURUNAN ===
+            if operasi == "Turunan":
+                st.subheader("Penjabaran Turunan")
+                st.latex(f"f(x) = {sp.latex(expr)}")
+                result = sp.diff(expr, x)
+                st.markdown("**Langkah-langkah:**")
+                st.markdown("""
+                1️Tentukan bentuk fungsi.  
+                2️Gunakan aturan turunan dasar:  
+                   $\\frac{d}{dx}(x^n) = n\\cdot x^{n-1}$  
+                   $\\frac{d}{dx}(\\sin x) = \\cos x$  
+                3️Sederhanakan hasilnya.
+                """)
+                st.success(f"Hasil akhir:  \n\n $f'(x) = {sp.latex(result)}$")
+                plot_function(expr, "Grafik fungsi awal")
+
+            # === INTEGRAL ===
+            elif operasi == "Integral":
+                st.subheader("Penjabaran Integral")
+                st.latex(f"∫ {sp.latex(expr)} dx")
+                result = sp.integrate(expr, x)
+                st.markdown("**Langkah-langkah:**")
+                st.markdown("""
+                1️Gunakan rumus dasar integral:  
+                   $∫x^n dx = \\frac{x^{n+1}}{n+1} + C$  
+                   $∫\\sin x dx = -\\cos x$  
+                   $∫\\cos x dx = \\sin x$
+                """)
+                st.success(f"Hasil akhir:  \n\n $∫ f(x) dx = {sp.latex(result)} + C$")
+                plot_function(expr, "Grafik fungsi sebelum diintegralkan")
+
+            # === LIMIT ===
+            elif operasi == "Limit":
+                nilai_batas = st.number_input("Masukkan nilai batas x →", value=0.0)
+                st.subheader("Penjabaran Limit")
+                st.latex(f"\\lim_{{x \\to {nilai_batas}}} {sp.latex(expr)}")
+                result = sp.limit(expr, x, nilai_batas)
+                st.markdown("""
+                **Langkah-langkah:**  
+                1️ Coba substitusi langsung.  
+                2️ Jika bentuk tak tentu, gunakan aturan L'Hôpital.  
+                3️ Sederhanakan hasilnya.
+                """)
+                st.success(f"Hasil limit:  \n\n $\\lim_{{x\\to{nilai_batas}}} f(x) = {sp.latex(result)}$")
+                plot_function(expr, f"Grafik fungsi di sekitar x={nilai_batas}")
+
+            # === EVALUASI FUNGSI ===
+            elif operasi == "Evaluasi Nilai Fungsi":
+                nilai_x = st.number_input("Masukkan nilai x =", value=1.0)
+                hasil = expr.subs(x, nilai_x)
+                st.subheader("Evaluasi Nilai Fungsi")
+                st.markdown(f"""
+                Ganti $x$ dengan {nilai_x}:  
+                $f(x) = {sp.latex(expr)}$
+                """)
+                st.success(f"Hasil: $f({nilai_x}) = {sp.latex(hasil)}$")
+                plot_function(expr, f"Grafik fungsi dan titik x={nilai_x}")
+
+            # === SEDERHANAKAN ===
+            elif operasi == "Sederhanakan fungsi":
+                st.subheader("Penyederhanaan fungsi")
+                simp = sp.simplify(expr)
+                st.markdown("""
+                **Langkah-langkah:**  
+                1️ Ubah pecahan menjadi bentuk tunggal.  
+                2️ Faktorkan bagian yang bisa disederhanakan.  
+                3️ Gabungkan hasilnya.
+                """)
+                st.success(f"Hasil sederhana:  \n\n ${sp.latex(simp)}$")
+                plot_function(expr, "Grafik fungsi setelah disederhanakan")
+
+        except Exception as e:
+            st.error(f"Terjadi kesalahan: {e}")
